@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marken Raten 🎯</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #FF6B35;
+            --secondary: #F7931E;
+            --accent: #FFD700;
+            --dark: #2C3E50;
+            --light: #FFF8E7;
+            --success: #4ECDC4;
+            --error: #FF6B6B;
+        }
+
+        body {
+            font-family: 'Fredoka', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .game-container {
+            background: var(--light);
+            border-radius: 30px;
+            padding: 40px;
+            max-width: 700px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            position: relative;
+            overflow: hidden;
+            animation: slideIn 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(50px) scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .decorative-circle {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.1;
+            pointer-events: none;
+        }
+
+        .circle-1 {
+            width: 200px;
+            height: 200px;
+            background: var(--primary);
+            top: -100px;
+            right: -100px;
+        }
+
+        .circle-2 {
+            width: 150px;
+            height: 150px;
+            background: var(--secondary);
+            bottom: -75px;
+            left: -75px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            color: var(--dark);
+            text-align: center;
+            margin-bottom: 10px;
+            font-weight: 700;
+            position: relative;
+            z-index: 1;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: var(--primary);
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            justify-content: center;
+        }
+
+        .tab {
+            padding: 12px 25px;
+            background: white;
+            border: 3px solid transparent;
+            border-radius: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .tab:hover {
+            transform: translateY(-2px);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .score-board {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 30px;
+            background: white;
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .score-item {
+            text-align: center;
+        }
+
+        .score-label {
+            font-size: 0.9rem;
+            color: #666;
+            font-family: 'Space Mono', monospace;
+        }
+
+        .score-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .brand-display {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            min-height: 180px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .brand-hint {
+            font-size: 1.8rem;
+            color: var(--dark);
+            text-align: center;
+            margin-bottom: 15px;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+
+        .brand-category {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        .tips-container {
+            margin-bottom: 20px;
+        }
+
+        .tip-box {
+            background: linear-gradient(135deg, #FFF3CD, #FFE69C);
+            padding: 15px 20px;
+            border-radius: 15px;
+            margin-bottom: 12px;
+            border-left: 5px solid var(--secondary);
+            opacity: 0;
+            transform: translateY(-10px);
+            transition: all 0.5s ease;
+        }
+
+        .tip-box.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .tip-title {
+            font-weight: 700;
+            color: #856404;
+            margin-bottom: 5px;
+            font-size: 1rem;
+        }
+
+        .tip-text {
+            color: #856404;
+            line-height: 1.5;
+        }
+
+        .input-container {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        input {
+            width: 100%;
+            padding: 18px 25px;
+            font-size: 1.2rem;
+            border: 3px solid transparent;
+            border-radius: 15px;
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            background: white;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255, 107, 53, 0.3);
+        }
+
+        button {
+            width: 100%;
+            padding: 18px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Fredoka', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            box-shadow: 0 5px 20px rgba(255, 107, 53, 0.4);
+        }
+
+        .submit-btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(255, 107, 53, 0.5);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .next-btn {
+            background: linear-gradient(135deg, var(--success), #45B7D1);
+            color: white;
+            margin-top: 15px;
+            display: none;
+            box-shadow: 0 5px 20px rgba(78, 205, 196, 0.4);
+        }
+
+        .next-btn.show {
+            display: block;
+        }
+
+        .next-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(78, 205, 196, 0.5);
+        }
+
+        .feedback {
+            text-align: center;
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 20px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            display: none;
+            animation: feedbackPop 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        @keyframes feedbackPop {
+            0% {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .feedback.show {
+            display: block;
+        }
+
+        .feedback.correct {
+            background: linear-gradient(135deg, var(--success), #45B7D1);
+            color: white;
+        }
+
+        .feedback.wrong {
+            background: linear-gradient(135deg, var(--error), #EE5A6F);
+            color: white;
+        }
+
+        .leaderboard {
+            background: white;
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .leaderboard-header {
+            text-align: center;
+            font-size: 1.8rem;
+            color: var(--dark);
+            margin-bottom: 25px;
+            font-weight: 700;
+        }
+
+        .leaderboard-entry {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            background: var(--light);
+            border-radius: 15px;
+            margin-bottom: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .leaderboard-entry:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .leaderboard-rank {
+            font-size: 1.8rem;
+            font-weight: 700;
+            width: 50px;
+            text-align: center;
+        }
+
+        .rank-1 { color: #FFD700; }
+        .rank-2 { color: #C0C0C0; }
+        .rank-3 { color: #CD7F32; }
+
+        .leaderboard-name {
+            flex: 1;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--dark);
+            margin: 0 15px;
+        }
+
+        .leaderboard-score {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .leaderboard-medal {
+            font-size: 1.5rem;
+            margin-left: 10px;
+        }
+
+        .add-score-form {
+            margin-top: 25px;
+            padding: 20px;
+            background: var(--light);
+            border-radius: 15px;
+        }
+
+        .add-score-form input {
+            margin-bottom: 15px;
+        }
+
+        .game-over {
+            display: none;
+            text-align: center;
+        }
+
+        .game-over.show {
+            display: block;
+        }
+
+        .game-over h2 {
+            font-size: 2.5rem;
+            color: var(--dark);
+            margin-bottom: 20px;
+        }
+
+        .final-score {
+            font-size: 3rem;
+            color: var(--primary);
+            margin: 20px 0;
+            font-weight: 700;
+        }
+
+        .ranking-badge {
+            display: inline-block;
+            padding: 10px 25px;
+            border-radius: 25px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin: 20px 0;
+        }
+
+        .rank-legend {
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+            color: white;
+        }
+
+        .rank-master {
+            background: linear-gradient(135deg, #C0C0C0, #808080);
+            color: white;
+        }
+
+        .rank-expert {
+            background: linear-gradient(135deg, #CD7F32, #8B4513);
+            color: white;
+        }
+
+        .rank-beginner {
+            background: linear-gradient(135deg, #95E1D3, #4ECDC4);
+            color: white;
+        }
+
+        .restart-btn {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            margin-top: 20px;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        .pulse {
+            animation: pulse 0.5s ease;
+        }
+
+        @media (max-width: 600px) {
+            .game-container {
+                padding: 25px;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            .brand-hint {
+                font-size: 1.4rem;
+            }
+
+            .tabs {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="decorative-circle circle-1"></div>
+        <div class="decorative-circle circle-2"></div>
+
+        <h1>🎯 Marken Raten</h1>
+        <p class="subtitle">Erkennst du die Marke?</p>
+
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('game')">🎮 Spielen</div>
+            <div class="tab" onclick="switchTab('leaderboard')">🏆 Bestenliste</div>
+        </div>
+
+        <!-- SPIEL TAB -->
+        <div class="tab-content active" id="gameTab">
+            <div class="score-board">
+                <div class="score-item">
+                    <div class="score-label">PUNKTE</div>
+                    <div class="score-value" id="score">0</div>
+                </div>
+                <div class="score-item">
+                    <div class="score-label">LEVEL</div>
+                    <div class="score-value" id="level">1</div>
+                </div>
+                <div class="score-item">
+                    <div class="score-label">FEHLVERSUCHE</div>
+                    <div class="score-value" id="attempts">0</div>
+                </div>
+            </div>
+
+            <div id="gameArea">
+                <div class="brand-display">
+                    <div class="brand-hint" id="brandHint"></div>
+                    <span class="brand-category" id="brandCategory"></span>
+                </div>
+
+                <div class="tips-container" id="tipsContainer"></div>
+
+                <div class="input-container">
+                    <input type="text" id="guessInput" placeholder="Deine Antwort..." autocomplete="off">
+                </div>
+
+                <button class="submit-btn" id="submitBtn" onclick="checkAnswer()">Antwort prüfen</button>
+                <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Nächste Marke →</button>
+
+                <div class="feedback" id="feedback"></div>
+            </div>
+
+            <div class="game-over" id="gameOver">
+                <h2>🎉 Spiel beendet!</h2>
+                <div class="final-score" id="finalScore"></div>
+                <div class="ranking-badge" id="rankingBadge"></div>
+                <p style="font-size: 1.2rem; color: #666; margin-bottom: 20px;" id="rankingText"></p>
+                
+                <div class="add-score-form">
+                    <input type="text" id="playerName" placeholder="Dein Name für die Bestenliste" maxlength="20">
+                    <button class="submit-btn" onclick="saveScore()">In Bestenliste eintragen</button>
+                </div>
+                
+                <button class="restart-btn" onclick="restartGame()">Nochmal spielen</button>
+            </div>
+        </div>
+
+        <!-- BESTENLISTE TAB -->
+        <div class="tab-content" id="leaderboardTab">
+            <div class="leaderboard">
+                <div class="leaderboard-header">🏆 Bestenliste</div>
+                <div id="leaderboardList"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sound-Effekte mit Web Audio API
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playKeySound() {
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.value = 800;
+            oscillator.type = 'sine';
+            
+            gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.1);
+        }
+
+        function playCorrectSound() {
+            const oscillator1 = audioContext.createOscillator();
+            const oscillator2 = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator1.connect(gainNode);
+            oscillator2.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator1.frequency.value = 523.25; // C5
+            oscillator2.frequency.value = 659.25; // E5
+            oscillator1.type = 'sine';
+            oscillator2.type = 'sine';
+            
+            gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+            
+            oscillator1.start(audioContext.currentTime);
+            oscillator2.start(audioContext.currentTime + 0.1);
+            oscillator1.stop(audioContext.currentTime + 0.5);
+            oscillator2.stop(audioContext.currentTime + 0.6);
+        }
+
+        function playWrongSound() {
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.value = 200;
+            oscillator.type = 'sawtooth';
+            
+            gainNode.gain.setValueAtTime(0.15, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.3);
+        }
+
+        const brands = [
+            {
+                hint: "Ein angebissener Apfel ist das Logo",
+                category: "Technologie",
+                answer: ["apple", "äpple"],
+                tips: [
+                    "Das Unternehmen wurde 1976 in einer Garage gegründet",
+                    "Der Gründer heißt Steve Jobs",
+                    "Sie stellen iPhones und Macbooks her"
+                ]
+            },
+            {
+                hint: "Drei Streifen machen diese Sportmarke aus",
+                category: "Sport",
+                answer: ["adidas"],
+                tips: [
+                    "Der Name kommt vom Gründer Adolf Dassler",
+                    "Das Unternehmen stammt aus Deutschland",
+                    "Der Slogan ist 'Impossible is Nothing'"
+                ]
+            },
+            {
+                hint: "Just Do It - der berühmteste Sportslogan",
+                category: "Sport",
+                answer: ["nike"],
+                tips: [
+                    "Der Name stammt von der griechischen Göttin des Sieges",
+                    "Das Logo heißt 'Swoosh'",
+                    "Michael Jordan hatte einen legendären Vertrag mit dieser Marke"
+                ]
+            },
+            {
+                hint: "Die Suchmaschine, die zum Verb wurde",
+                category: "Technologie",
+                answer: ["google"],
+                tips: [
+                    "Der Name basiert auf 'Googol', einer Zahl mit 100 Nullen",
+                    "Gegründet 1998 in einer Garage",
+                    "Das Logo hat vier verschiedene Farben"
+                ]
+            },
+            {
+                hint: "Der goldene Bogen - fast food worldwide",
+                category: "Fast Food",
+                answer: ["mcdonalds", "mcdonald's", "mc donalds"],
+                tips: [
+                    "Die Buchstaben 'M' im Logo sind golden",
+                    "Berühmt für Burger und Pommes",
+                    "Ronald ist das Maskottchen"
+                ]
+            },
+            {
+                hint: "Rote Farbe, weißer Schriftzug - das Original der Cola",
+                category: "Getränke",
+                answer: ["coca cola", "coca-cola", "coke"],
+                tips: [
+                    "Erfunden 1886 von einem Apotheker",
+                    "Eine der bekanntesten Marken der Welt",
+                    "Der Weihnachtsmann trägt ihre Farben"
+                ]
+            },
+            {
+                hint: "Der blaue Vogel zwitschert kurze Nachrichten",
+                category: "Social Media",
+                answer: ["twitter", "x"],
+                tips: [
+                    "2023 umbenannt zu 'X'",
+                    "Bekannt für 280-Zeichen-Nachrichten",
+                    "Elon Musk ist der aktuelle Besitzer"
+                ]
+            },
+            {
+                hint: "Streaming-Dienst mit rotem N",
+                category: "Entertainment",
+                answer: ["netflix"],
+                tips: [
+                    "Begann als DVD-Verleih per Post",
+                    "Heute weltweit führender Streaming-Dienst",
+                    "Produziert eigene Serien und Filme"
+                ]
+            },
+            {
+                hint: "Das Buch der Gesichter - blaues Social Network",
+                category: "Social Media",
+                answer: ["facebook"],
+                tips: [
+                    "2004 von Mark Zuckerberg gegründet",
+                    "Ursprünglich nur für Harvard-Studenten",
+                    "Gehört jetzt zu Meta"
+                ]
+            },
+            {
+                hint: "Der Online-Riese, benannt nach einem Fluss",
+                category: "E-Commerce",
+                answer: ["amazon"],
+                tips: [
+                    "Begann 1994 als Online-Buchhandlung",
+                    "Der Pfeil im Logo zeigt von A bis Z",
+                    "Jeff Bezos ist der Gründer"
+                ]
+            },
+            {
+                hint: "Schwedisches Möbelhaus mit gelb-blauem Logo",
+                category: "Möbel",
+                answer: ["ikea"],
+                tips: [
+                    "Der Name ist ein Akronym des Gründers",
+                    "Bekannt für Möbel zum Selbstaufbauen",
+                    "Die Köttbullar sind weltberühmt"
+                ]
+            },
+            {
+                hint: "Kaffeehaus-Kette mit grüner Meerjungfrau",
+                category: "Gastronomie",
+                answer: ["starbucks"],
+                tips: [
+                    "Gegründet 1971 in Seattle",
+                    "Benannt nach einer Figur aus Moby Dick",
+                    "Der Frappuccino ist ein Klassiker"
+                ]
+            },
+            {
+                hint: "Vier Ringe symbolisieren diese deutsche Automarke",
+                category: "Automobil",
+                answer: ["audi"],
+                tips: [
+                    "Die vier Ringe stehen für vier fusionierte Unternehmen",
+                    "'Audi' ist Latein für 'Horch'",
+                    "Der Slogan ist 'Vorsprung durch Technik'"
+                ]
+            },
+            {
+                hint: "Energydrink der dir Flügel verleiht",
+                category: "Getränke",
+                answer: ["red bull", "redbull"],
+                tips: [
+                    "Österreichische Marke",
+                    "Inspiriert von einem thailändischen Getränk",
+                    "Sponsert viele Extremsportarten"
+                ]
+            },
+            {
+                hint: "Baustein-System aus Dänemark",
+                category: "Spielzeug",
+                answer: ["lego"],
+                tips: [
+                    "Der Name kommt von 'leg godt' (dänisch für 'spiel gut')",
+                    "Gegründet 1932",
+                    "Es gibt LEGO-Filme und Videospiele"
+                ]
+            }
+        ];
+
+        let currentBrandIndex = 0;
+        let score = 0;
+        let attempts = 0;
+        let tipsShown = 0;
+        let currentTab = 'game';
+
+        function switchTab(tab) {
+            currentTab = tab;
+            
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(tc => tc.classList.remove('active'));
+            
+            if (tab === 'game') {
+                document.querySelector('.tab:nth-child(1)').classList.add('active');
+                document.getElementById('gameTab').classList.add('active');
+            } else {
+                document.querySelector('.tab:nth-child(2)').classList.add('active');
+                document.getElementById('leaderboardTab').classList.add('active');
+                displayLeaderboard();
+            }
+        }
+
+        function loadBrand() {
+            if (currentBrandIndex >= brands.length) {
+                endGame();
+                return;
+            }
+
+            const brand = brands[currentBrandIndex];
+            document.getElementById('brandHint').textContent = brand.hint;
+            document.getElementById('brandCategory').textContent = brand.category;
+            document.getElementById('guessInput').value = '';
+            document.getElementById('tipsContainer').innerHTML = '';
+            document.getElementById('feedback').classList.remove('show');
+            document.getElementById('nextBtn').classList.remove('show');
+            document.getElementById('submitBtn').disabled = false;
+            document.getElementById('guessInput').disabled = false;
+            document.getElementById('guessInput').focus();
+            
+            attempts = 0;
+            tipsShown = 0;
+            document.getElementById('attempts').textContent = attempts;
+        }
+
+        function showNextTip() {
+            const brand = brands[currentBrandIndex];
+            if (tipsShown < brand.tips.length) {
+                const tipBox = document.createElement('div');
+                tipBox.className = 'tip-box';
+                tipBox.innerHTML = `
+                    <div class="tip-title">💡 Tipp ${tipsShown + 1}:</div>
+                    <div class="tip-text">${brand.tips[tipsShown]}</div>
+                `;
+                document.getElementById('tipsContainer').appendChild(tipBox);
+                
+                setTimeout(() => {
+                    tipBox.classList.add('show');
+                }, 50);
+                
+                tipsShown++;
+            }
+        }
+
+        function checkAnswer() {
+            const guess = document.getElementById('guessInput').value.trim().toLowerCase();
+            const brand = brands[currentBrandIndex];
+            const feedback = document.getElementById('feedback');
+            
+            if (guess === '') {
+                return;
+            }
+
+            const isCorrect = brand.answer.some(answer => 
+                guess === answer.toLowerCase() || 
+                guess.includes(answer.toLowerCase())
+            );
+
+            if (isCorrect) {
+                playCorrectSound();
+                feedback.textContent = '🎉 Richtig! Gut gemacht!';
+                feedback.className = 'feedback correct show';
+                
+                // Punkte basierend auf Anzahl der Tipps
+                let points = 15 - (tipsShown * 3);
+                if (points < 3) points = 3;
+                score += points;
+                
+                document.getElementById('score').textContent = score;
+                document.getElementById('score').classList.add('pulse');
+                setTimeout(() => {
+                    document.getElementById('score').classList.remove('pulse');
+                }, 500);
+
+                document.getElementById('submitBtn').disabled = true;
+                document.getElementById('guessInput').disabled = true;
+                document.getElementById('nextBtn').classList.add('show');
+            } else {
+                playWrongSound();
+                attempts++;
+                document.getElementById('attempts').textContent = attempts;
+                
+                feedback.textContent = '❌ Leider falsch. Versuch es nochmal!';
+                feedback.className = 'feedback wrong show';
+                
+                showNextTip();
+                
+                document.getElementById('guessInput').value = '';
+                document.getElementById('guessInput').focus();
+            }
+        }
+
+        function nextQuestion() {
+            currentBrandIndex++;
+            document.getElementById('level').textContent = currentBrandIndex + 1;
+            loadBrand();
+        }
+
+        function getRanking(score) {
+            if (score >= 180) {
+                return { name: '🏆 Marken-Legende', class: 'rank-legend', text: 'Unglaublich! Du bist ein wahrer Marken-Experte!' };
+            } else if (score >= 120) {
+                return { name: '🥈 Marken-Meister', class: 'rank-master', text: 'Fantastisch! Du kennst dich richtig gut aus!' };
+            } else if (score >= 60) {
+                return { name: '🥉 Marken-Kenner', class: 'rank-expert', text: 'Gut gemacht! Du hast ein gutes Markenwissen!' };
+            } else {
+                return { name: '🌟 Marken-Anfänger', class: 'rank-beginner', text: 'Nicht schlecht! Mit etwas Übung wirst du noch besser!' };
+            }
+        }
+
+        function endGame() {
+            document.getElementById('gameArea').style.display = 'none';
+            document.getElementById('gameOver').classList.add('show');
+            document.getElementById('finalScore').textContent = score + ' Punkte';
+            
+            const ranking = getRanking(score);
+            document.getElementById('rankingBadge').textContent = ranking.name;
+            document.getElementById('rankingBadge').className = 'ranking-badge ' + ranking.class;
+            document.getElementById('rankingText').textContent = ranking.text;
+        }
+
+        function saveScore() {
+            const playerName = document.getElementById('playerName').value.trim();
+            if (playerName === '') {
+                alert('Bitte gib deinen Namen ein!');
+                return;
+            }
+
+            let leaderboard = JSON.parse(localStorage.getItem('markenLeaderboard') || '[]');
+            const ranking = getRanking(score);
+            
+            leaderboard.push({
+                name: playerName,
+                score: score,
+                rank: ranking.name,
+                date: new Date().toLocaleDateString('de-DE')
+            });
+
+            leaderboard.sort((a, b) => b.score - a.score);
+            leaderboard = leaderboard.slice(0, 10); // Top 10
+
+            localStorage.setItem('markenLeaderboard', JSON.stringify(leaderboard));
+            
+            alert('Dein Score wurde gespeichert! 🎉');
+            document.querySelector('.add-score-form').style.display = 'none';
+        }
+
+        function displayLeaderboard() {
+            const leaderboard = JSON.parse(localStorage.getItem('markenLeaderboard') || '[]');
+            const container = document.getElementById('leaderboardList');
+            
+            if (leaderboard.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #666; padding: 20px;">Noch keine Einträge. Sei der Erste!</p>';
+                return;
+            }
+
+            container.innerHTML = leaderboard.map((entry, index) => {
+                let rankClass = '';
+                let medal = '';
+                
+                if (index === 0) {
+                    rankClass = 'rank-1';
+                    medal = '🥇';
+                } else if (index === 1) {
+                    rankClass = 'rank-2';
+                    medal = '🥈';
+                } else if (index === 2) {
+                    rankClass = 'rank-3';
+                    medal = '🥉';
+                }
+                
+                return `
+                    <div class="leaderboard-entry">
+                        <div class="leaderboard-rank ${rankClass}">#${index + 1}</div>
+                        <div class="leaderboard-name">${entry.name}</div>
+                        <div class="leaderboard-score">${entry.score} Punkte</div>
+                        <div class="leaderboard-medal">${medal}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function restartGame() {
+            currentBrandIndex = 0;
+            score = 0;
+            attempts = 0;
+            document.getElementById('score').textContent = score;
+            document.getElementById('level').textContent = 1;
+            document.getElementById('attempts').textContent = 0;
+            document.getElementById('gameArea').style.display = 'block';
+            document.getElementById('gameOver').classList.remove('show');
+            document.querySelector('.add-score-form').style.display = 'block';
+            document.getElementById('playerName').value = '';
+            loadBrand();
+        }
+
+        // Event Listener für Tastatur-Input
+        document.getElementById('guessInput').addEventListener('input', function(e) {
+            playKeySound();
+        });
+
+        document.getElementById('guessInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && !document.getElementById('submitBtn').disabled) {
+                checkAnswer();
+            }
+        });
+
+        // Spiel starten
+        loadBrand();
+    </script>
+</body>
+</html>
